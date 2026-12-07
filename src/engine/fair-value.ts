@@ -1,5 +1,5 @@
 import type { RandomStream } from './prng.ts'
-import { STEP_SECONDS, type FairValueRegime } from './types.ts'
+import { STEP_SECONDS, type MarketRegime } from './types.ts'
 
 const SQRT_STEP = Math.sqrt(STEP_SECONDS)
 const SECONDS_PER_MINUTE = 60
@@ -26,7 +26,7 @@ export class FairValue {
   }
 
   /** Always consumes the same draws, so a parameter change never shifts later noise. */
-  advance(volatility: number, regime: FairValueRegime): void {
+  advance(volatility: number, regime: MarketRegime): void {
     const diffusion = volatility * SQRT_STEP * this.random.normal()
     const jumpRoll = this.random.next()
     const directionRoll = this.random.next()

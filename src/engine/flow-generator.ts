@@ -10,6 +10,13 @@ export interface FlowContext {
   readonly informedShare: number
   /** Noise plus informed arrivals per second. */
   readonly arrivalRate: number
+  /** Share of the gap to fair value that background quotes close each step. */
+  readonly publicLearning: number
+}
+
+interface NoiseOrder {
+  readonly side: Side
+  readonly price: number
 }
 
 type Arrival = 'NOISE' | 'INFORMED' | 'REPLENISHER'
@@ -36,9 +43,8 @@ const PULL_NEAR = 3
 const PULL_FAR = 30
 const REPLENISH_RATE = 30
 const MIN_BAND_LEVELS = 10
-/** Share of the gap to fair value that background quotes lean towards: slow public news. */
-const PUBLIC_LEARNING = 0.02
-const MAX_LEARNING_TICKS = 4
+/** Once public news moves the anchor this far, both band edges are reposted at once. */
+const NEWS_TICKS = 1
 
 const SIZE_DISPERSION = 0.7
 const SIZE_ROUNDING = 10
@@ -55,6 +61,7 @@ export class FlowGenerator {
   private readonly replenisher: RandomStream
   private readonly arrivals: RandomStream
   private readonly expiries = new Map<number, number[]>()
+  private readonly restingNoise = new Map<number, NoiseOrder>()
   /** Replenisher order id by price. One order per side and price. */
   private readonly band: Record<Side, Map<number, number>> = { BID: new Map(), ASK: new Map() }
 
@@ -85,16 +92,19 @@ export class FlowGenerator {
       else if (arrival === 'INFORMED') trades.push(...this.informedArrival(book, context.fairValue, step))
       else this.replenisherArrival(book, anchor, step)
     }
+    this.pullStaleNoise(book, anchor, step)
+    const isNews = Math.abs(anchor - context.mid) >= NEWS_TICKS
+    for (const side of SIDES) this.pruneBand(book, side, anchor, step)
     for (const side of SIDES) {
-      this.pruneBand(book, side, anchor, step)
+      if (isNews) this.topUp(book, side, anchor, BAND_NEAR, 1, step)
       if (this.band[side].size < MIN_BAND_LEVELS) this.fillBand(book, side, anchor, step)
     }
     return trades
   }
 
-  private publicAnchor({ fairValue, mid }: FlowContext): number {
-    const pull = PUBLIC_LEARNING * (fairValue - mid)
-    return mid + Math.max(-MAX_LEARNING_TICKS, Math.min(MAX_LEARNING_TICKS, pull))
+  /** Where uninformed liquidity thinks value is, given what has become public. */
+  private publicAnchor({ fairValue, mid, publicLearning }: FlowContext): number {
+    return mid + publicLearning * (fairValue - mid)
   }
 
   /** Independent Poisson counts per class, in a random order within the step. */
@@ -198,6 +208,7 @@ export class FlowGenerator {
       { type: 'LIMIT', side, price, size, owner: 'NOISE', tif: 'GTC' }, step,
     )
     if (orderId === null) return
+    this.restingNoise.set(orderId, { side, price })
     const expiry = step + lifetime
     const due = this.expiries.get(expiry)
     if (due) due.push(orderId)
@@ -207,8 +218,18 @@ export class FlowGenerator {
   private expireNoise(book: OrderBook, step: number): void {
     for (const orderId of this.expiries.get(step) ?? []) {
       book.submit({ type: 'CANCEL', orderId }, step)
+      this.restingNoise.delete(orderId)
     }
     this.expiries.delete(step)
+  }
+
+  /** Noise traders withdraw orders that public news has put on the wrong side of value. */
+  private pullStaleNoise(book: OrderBook, anchor: number, step: number): void {
+    for (const [orderId, { side, price }] of this.restingNoise) {
+      if (outward(side) * (price - anchor) >= 0) continue
+      book.submit({ type: 'CANCEL', orderId }, step)
+      this.restingNoise.delete(orderId)
+    }
   }
 }
 

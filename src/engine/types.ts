@@ -111,8 +111,8 @@ export interface MMMetrics {
   readonly reservationPrice: number | null
 }
 
-/** How the latent fair value moves, set by the regime presets. */
-export interface FairValueRegime {
+/** How the latent value moves and how fast it becomes public, set by the presets. */
+export interface MarketRegime {
   /** Ticks per second. */
   readonly drift: number
   /** Pull back towards the opening price, per second. */
@@ -122,6 +122,12 @@ export interface FairValueRegime {
   readonly jumpTicks: number
   /** Probability that a jump is downward. */
   readonly downJumpProbability: number
+  /**
+   * Share of the gap to fair value that background quotes close each step. Near zero,
+   * information is private and leaks out through trades. High, it is public news and
+   * the only question is who reacts first.
+   */
+  readonly publicLearning: number
 }
 
 export interface SimulationParams {
@@ -135,5 +141,5 @@ export interface SimulationParams {
   readonly arrivalRate: number
   /** Steps before a bot message reaches the book. */
   readonly latencySteps: number
-  readonly regime: FairValueRegime
+  readonly regime: MarketRegime
 }

@@ -1,13 +1,14 @@
 import { describe, expect, test } from 'vitest'
 import { FairValue } from './fair-value.ts'
 import { RandomStream } from './prng.ts'
-import type { FairValueRegime } from './types.ts'
+import type { MarketRegime } from './types.ts'
 
-const QUIET: FairValueRegime = {
+const QUIET: MarketRegime = {
   drift: 0, meanReversion: 0, jumpsPerMinute: 0, jumpTicks: 0, downJumpProbability: 0.5,
+  publicLearning: 0,
 }
 const create = (seed = 1) => new FairValue(new RandomStream(seed, 'value'), 10_000)
-const run = (value: FairValue, steps: number, volatility: number, regime: FairValueRegime) =>
+const run = (value: FairValue, steps: number, volatility: number, regime: MarketRegime) =>
   Array.from({ length: steps }, () => {
     value.advance(volatility, regime)
     return value.ticks

@@ -8,7 +8,7 @@ let book: OrderBook
 let flow: FlowGenerator
 
 const context = (overrides: Partial<FlowContext> = {}): FlowContext => ({
-  fairValue: OPEN, mid: OPEN, informedShare: 0, arrivalRate: 10, ...overrides,
+  fairValue: OPEN, mid: OPEN, informedShare: 0, arrivalRate: 10, publicLearning: 0.02, ...overrides,
 })
 const run = (steps: number, overrides: Partial<FlowContext> = {}, from = 1) => {
   const trades: TradeExecution[] = []
@@ -87,6 +87,25 @@ describe('liquidity replenishers', () => {
     run(100, { mid: OPEN + 60, fairValue: OPEN + 60 })
     const prices = book.depth('BID', 100).map((level) => level.price)
     expect(Math.min(...prices)).toBeGreaterThan(OPEN)
+  })
+})
+
+describe('public learning', () => {
+  const midAfter = (publicLearning: number) => {
+    let mid = OPEN
+    for (let step = 1; step <= 10; step++) {
+      flow.advance(book, context({ fairValue: OPEN + 20, mid, publicLearning }), step)
+      mid = (book.bestBid()! + book.bestAsk()!) / 2
+    }
+    return mid - OPEN
+  }
+
+  test('reprices the background within a second when news is public', () => {
+    expect(midAfter(0.5)).toBeGreaterThan(14)
+  })
+
+  test('barely moves the background when news is private', () => {
+    expect(midAfter(0.02)).toBeLessThan(6)
   })
 })
 
