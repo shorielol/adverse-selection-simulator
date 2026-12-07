@@ -16,13 +16,13 @@ function SizeCell({ level, side, largest }: CellProps) {
   if (!level) return <div />
   const isBid = side === 'BID'
   return (
-    <div className={`relative flex items-center gap-2 px-2 ${isBid ? 'justify-end' : 'flex-row-reverse justify-end'}`}>
+    <div className={`relative flex items-center gap-1 px-2 ${isBid ? 'justify-end' : 'flex-row-reverse justify-end'}`}>
       <div
         className={`absolute inset-y-px ${isBid ? 'right-0 bg-bid/20' : 'left-0 bg-ask/20'}`}
         style={{ width: `${(100 * level.totalSize) / largest}%` }}
       />
       {level.mmSize > 0 && (
-        <span className="relative rounded-xs bg-maker px-1 text-[11px] leading-4 text-white">
+        <span className="relative shrink-0 whitespace-nowrap rounded-xs bg-maker px-1 text-[11px] leading-4 text-white">
           Bot {formatShares(level.mmSize)}
         </span>
       )}

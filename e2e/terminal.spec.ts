@@ -96,6 +96,25 @@ test('the ladder marks both of the bot orders', async ({ page }) => {
   await expect(page.getByTestId('ladder').getByText('Bot 500')).toHaveCount(2)
 })
 
+test('the bot tag stays on one line beside a deep queue', async ({ page }) => {
+  await button(page, /Avellaneda-Stoikov/).click()
+  await button(page, '20x').click()
+  const tallest = await page.evaluate(() => new Promise<number>((resolve) => {
+    let height = 0
+    const end = performance.now() + 6_000
+    const sample = () => {
+      for (const tag of document.querySelectorAll('[data-testid="ladder"] .bg-maker')) {
+        height = Math.max(height, tag.getBoundingClientRect().height)
+      }
+      if (performance.now() < end) requestAnimationFrame(sample)
+      else resolve(height)
+    }
+    sample()
+  }))
+  expect(tallest).toBeGreaterThan(0)
+  expect(tallest).toBeLessThan(20)
+})
+
 test('the seed field restarts on valid input and ignores the rest', async ({ page }) => {
   await startPaused(page)
   const seed = page.getByLabel('Random seed', { exact: true })
