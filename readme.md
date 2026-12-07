@@ -4,11 +4,15 @@ A limit order book you can watch a market maker lose money in.
 
 A bot quotes both sides of a simulated stock. Most of the traders it meets are random, and it earns the spread from them. Some know where the price is going and trade only when the bot's quote is wrong. You control how many of those there are, how slow the bot is and which of two strategies it uses, and the P&L chart shows which part of the result came from the spread and which part was lost to better-informed traders.
 
+**[Try it in your browser](https://shorielol.github.io/adverse-selection-simulator/)**
+
 ![The naive strategy during the flash crash preset](docs/flash-crash.png)
 
 ## Run it
 
 ```
+git clone https://github.com/shorielol/adverse-selection-simulator.git
+cd adverse-selection-simulator
 npm install
 npm run dev
 ```
@@ -62,3 +66,7 @@ The browser tests need `npx playwright install chromium` once.
 - Glosten and Milgrom (1985), Bid, ask and transaction prices in a specialist market with heterogeneously informed traders
 - Easley, López de Prado and O'Hara (2012), Flow toxicity and liquidity in a high-frequency world
 - Budish, Cramton and Shim (2015), The high-frequency trading arms race
+
+## Licence
+
+[MIT](license)

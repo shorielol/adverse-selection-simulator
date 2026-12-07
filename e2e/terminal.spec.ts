@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
     if (['error', 'warning'].includes(message.type())) problems.push(message.text())
   })
   page.on('pageerror', (error) => problems.push(error.message))
-  await page.goto('/')
+  await page.goto('./')
   await expect(metric(page, 'Mid-price')).toHaveText(/^\d+\.\d{3}$/)
 })
 
