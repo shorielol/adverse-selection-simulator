@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --color-surface: #09090b;
+  --color-raised: #111113;
+  --color-line: #27272a;
+  --color-ink: #fafafa;
+  --color-soft: #a1a1aa;
+  --color-bid: #10b981;
+  --color-ask: #ef4444;
+  --color-maker: #3b82f6;
+  --color-maker-ink: #93c5fd;
+  --color-value: #d97706;
+  --color-value-ink: #fbbf24;
+}
+
+/* Laptop screens: controls keep their names and drop their descriptions. */
+@custom-variant short (@media (width >= 64rem) and (height < 840px));
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-surface);
+  }
+  body {
+    @apply bg-surface font-sans text-ink antialiased;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-maker-ink);
+    outline-offset: 2px;
+  }
+}
+
+@utility numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, #d4d4d8 var(--filled), #3f3f46 var(--filled));
+}
+.slider::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(to right, #d4d4d8 var(--filled), #3f3f46 var(--filled));
+}
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 2px;
+  background: #fafafa;
+}
+.slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 2px;
+  background: #fafafa;
+}

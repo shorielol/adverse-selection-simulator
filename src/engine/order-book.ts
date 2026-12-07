@@ -83,11 +83,6 @@ export class OrderBook {
     return this.levels[side].length
   }
 
-  sizeAt(side: Side, price: number): number {
-    const level = this.levels[side][this.findIndex(side, price)]
-    return level?.price === price ? level.totalSize : 0
-  }
-
   /** (bid size - ask size) / total over the top levels. Zero for an empty book. */
   imbalance(count: number): number {
     const bid = this.topSize('BID', count)

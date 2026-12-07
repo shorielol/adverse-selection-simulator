@@ -1,0 +1,15 @@
+export const CHART = {
+  ink: '#fafafa',
+  soft: '#a1a1aa',
+  grid: '#1c1c1f',
+  line: '#27272a',
+  zero: '#52525b',
+  surface: '#09090b',
+  bid: '#10b981',
+  ask: '#ef4444',
+  maker: '#3b82f6',
+  makerInk: '#93c5fd',
+  value: '#d97706',
+  font: '11px "JetBrains Mono Variable", ui-monospace, monospace',
+  labelFont: '500 11px "IBM Plex Sans", system-ui, sans-serif',
+} as const
