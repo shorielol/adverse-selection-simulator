@@ -35,7 +35,7 @@ export function App() {
       <header className="border-b border-line">
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line px-3 py-2">
           <div className="flex items-center gap-4">
-            <h1 className="text-sm font-semibold">Pickoff</h1>
+            <h1 className="text-sm font-semibold">Adverse</h1>
             <button
               type="button"
               onClick={() => setMethodologyOpen(true)}
